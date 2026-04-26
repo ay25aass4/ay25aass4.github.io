@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تقارير الدروس - نسخة تجريبية</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">TR</div>
+        <div class="brandText">
+          <div class="title" data-i18n="appTitle">تقارير الدروس</div>
+          <div class="subtitle" data-i18n="appSubtitle">نسخة تجريبية (بدون قاعدة بيانات)</div>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <button id="langToggle" class="btn btnGhost" type="button">EN</button>
+        <button id="exportBtn" class="btn btnGhost" type="button" data-i18n="exportJson">
+          تصدير البيانات (JSON)
+        </button>
+        <label class="fileBtn btn btnGhost" for="importFile" data-i18n="importJson">استيراد</label>
+        <input id="importFile" type="file" accept="application/json" />
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="cardHeader">
+            <div class="cardTitle" data-i18n="students">الطلاب</div>
+            <button id="addStudentBtn" class="btn btnSmall" type="button" data-i18n="addStudent">
+              إضافة طالب
+            </button>
+          </div>
+          <div class="searchRow">
+            <input id="studentSearch" class="input" type="search" placeholder="بحث..." />
+          </div>
+          <div id="studentsList" class="studentsList" aria-label="Students"></div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader">
+            <div class="cardTitle" data-i18n="settings">إعدادات</div>
+          </div>
+          <div class="formGrid">
+            <label class="field">
+              <span class="label" data-i18n="defaultCountryCode">مفتاح البلد (واتساب)</span>
+              <input id="defaultCountryCode" class="input" type="text" value="+970" />
+            </label>
+            <label class="field">
+              <span class="label" data-i18n="teacherName">اسمك (اختياري)</span>
+              <input id="teacherName" class="input" type="text" placeholder="مثال: الأستاذ أيمن" />
+            </label>
+            <label class="field full">
+              <span class="label" data-i18n="publicBaseUrl">رابط الموقع العام (لإرسال تقرير كـ رابط)</span>
+              <input
+                id="publicBaseUrl"
+                class="input"
+                type="url"
+                placeholder="مثال: https://your-domain.com/tutor-report-demo"
+              />
+            </label>
+          </div>
+          <div class="hint" data-i18n="settingsHint">
+            هذه نسخة تجريبية: الحفظ يتم داخل المتصفح فقط.
+          </div>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div id="emptyState" class="emptyState">
+          <div class="emptyTitle" data-i18n="selectStudent">اختر طالباً للبدء</div>
+          <div class="emptyText" data-i18n="selectStudentHint">
+            من القائمة على اليمين/اليسار (حسب اللغة) اختر طالباً أو أضف طالباً جديداً.
+          </div>
+        </div>
+
+        <div id="studentPage" class="studentPage hidden">
+          <div class="pageHeader">
+            <div class="pageTitle">
+              <div class="studentName" id="studentName"></div>
+              <div class="studentMeta" id="studentMeta"></div>
+            </div>
+
+            <div class="pageActions">
+              <button id="studentEditBtn" class="btn btnGhost" type="button" data-i18n="editStudent">
+                تعديل بيانات الطالب
+              </button>
+              <button id="previewParentReportBtn" class="btn btnGhost" type="button" data-i18n="previewParentReport">
+                معاينة تقرير ولي الأمر
+              </button>
+              <button id="sendWhatsappBtn" class="btn" type="button" data-i18n="sendWhatsapp">
+                إرسال واتساب (اليوم)
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="row">
+              <label class="field inline">
+                <span class="label" data-i18n="month">الشهر</span>
+                <select id="monthSelect" class="input"></select>
+              </label>
+              <label class="field inline">
+                <span class="label" data-i18n="year">السنة</span>
+                <select id="yearSelect" class="input"></select>
+              </label>
+              <label class="field inline">
+                <span class="label" data-i18n="quickDay">اليوم</span>
+                <input id="quickDay" class="input" type="date" />
+              </label>
+            </div>
+            <div class="hint" data-i18n="autosaveHint">
+              يتم الحفظ تلقائياً عند الكتابة. اضغط على زر واتساب لإرسال ملخص اليوم.
+            </div>
+          </div>
+
+          <div class="tableWrap">
+            <table class="reportTable" id="reportTable">
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">التاريخ</th>
+                  <th data-i18n="colWeekday">اليوم</th>
+                  <th data-i18n="colNewLesson">الدرس الجديد</th>
+                  <th data-i18n="colLessonScore">درجة الدرس</th>
+                  <th data-i18n="colLast5Score">درجة آخر 5</th>
+                  <th data-i18n="colReview">المراجعة اليومية</th>
+                  <th data-i18n="colReviewScore">درجة المراجعة</th>
+                  <th data-i18n="colBehaviorScore">درجة السلوك/أخرى</th>
+                  <th data-i18n="colAbsent">غياب</th>
+                  <th data-i18n="colListener">اسم المستمع</th>
+                  <th data-i18n="colPages">عدد الصفحات</th>
+                  <th data-i18n="colTotal">المجموع (5)</th>
+                </tr>
+              </thead>
+              <tbody id="reportTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card summaryCard">
+            <div class="cardHeader">
+              <div class="cardTitle" data-i18n="endOfMonth">ملخص نهاية الشهر</div>
+              <div class="chip" id="summaryChip"></div>
+            </div>
+            <div class="summaryGrid" id="summaryGrid"></div>
+            <div class="summaryNote" data-i18n="summaryNote">
+              يتم حساب هذه الأرقام تلقائياً من جدول الأيام (غياب، عدم حفظ، ...).
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="studentDialog" class="dialog">
+      <form method="dialog" class="dialogBody" id="studentForm">
+        <div class="dialogHeader">
+          <div class="dialogTitle" id="dialogTitle" data-i18n="studentInfo">بيانات الطالب</div>
+          <button class="iconBtn" value="cancel" aria-label="Close" type="submit">✕</button>
+        </div>
+
+        <div class="formGrid">
+          <label class="field">
+            <span class="label" data-i18n="studentNameLabel">اسم الطالب</span>
+            <input id="fStudentName" class="input" required />
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="studentIdLabel">رقم الطالب (اختياري)</span>
+            <input id="fStudentId" class="input" />
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="parentNameLabel">اسم ولي الأمر</span>
+            <input id="fParentName" class="input" />
+          </label>
+          <label class="field">
+            <span class="label" data-i18n="parentWhatsappLabel">واتساب ولي الأمر</span>
+            <input id="fParentWhatsapp" class="input" placeholder="مثال: 0599999999" />
+          </label>
+          <label class="field full">
+            <span class="label" data-i18n="notesLabel">ملاحظات (اختياري)</span>
+            <textarea id="fNotes" class="input" rows="3"></textarea>
+          </label>
+        </div>
+
+        <div class="dialogFooter">
+          <button id="deleteStudentBtn" class="btn btnDanger hidden" type="button" data-i18n="deleteStudent">
+            حذف
+          </button>
+          <div class="spacer"></div>
+          <button class="btn btnGhost" value="cancel" type="submit" data-i18n="cancel">إلغاء</button>
+          <button id="saveStudentBtn" class="btn" value="ok" type="submit" data-i18n="save">
+            حفظ
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
